@@ -52,7 +52,7 @@ describe DiscourseAntivirus::BackgroundScan do
       store
         .expects(:download!)
         .with(upload, max_file_size_kb: filesize)
-        .raises(OpenURI::HTTPError.new("forbidden", nil))
+        .raises(FileStore::DownloadError.new("forbidden"))
 
       antivirus = DiscourseAntivirus::ClamAv.new(store, build_fake_pool(socket))
       scanner = described_class.new(antivirus)
