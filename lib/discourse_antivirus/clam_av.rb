@@ -83,7 +83,6 @@ module DiscourseAntivirus
 
     attr_reader :store, :clamav_services_pool
 
-    # Core raises FinalDestination::HTTPError, older versions raise OpenURI::HTTPError.
     def http_errors
       %w[FinalDestination::HTTPError OpenURI::HTTPError].filter_map(&:safe_constantize)
     end
