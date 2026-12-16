@@ -61,7 +61,7 @@ module DiscourseAntivirus
       return error_response(DOWNLOAD_FAILED) if file.nil?
 
       scan_file(file)
-    rescue OpenURI::HTTPError, FileStore::DownloadError
+    rescue FileStore::DownloadError, *http_errors
       error_response(DOWNLOAD_FAILED)
     rescue StandardError => e
       Rails.logger.error("Could not scan upload #{upload.id}. Error: #{e.message}")
@@ -82,6 +82,10 @@ module DiscourseAntivirus
     private
 
     attr_reader :store, :clamav_services_pool
+
+    def http_errors
+      %w[FinalDestination::HTTPError OpenURI::HTTPError].filter_map(&:safe_constantize)
+    end
 
     def error_response(error_message)
       { error: true, found: false, message: error_message }

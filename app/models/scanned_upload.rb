@@ -100,15 +100,15 @@ end
 # Table name: scanned_uploads
 #
 #  id                          :bigint           not null, primary key
-#  upload_id                   :integer
+#  last_scan_failed            :boolean          default(FALSE), not null
 #  next_scan_at                :datetime
 #  quarantined                 :boolean          default(FALSE), not null
+#  scan_result                 :string
 #  scans                       :integer          default(0), not null
 #  virus_database_version_used :integer
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
-#  last_scan_failed            :boolean          default(FALSE), not null
-#  scan_result                 :string
+#  upload_id                   :integer
 #
 # Indexes
 #

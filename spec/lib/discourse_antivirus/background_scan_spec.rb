@@ -52,7 +52,7 @@ describe DiscourseAntivirus::BackgroundScan do
       store
         .expects(:download!)
         .with(upload, max_file_size_kb: filesize)
-        .raises(OpenURI::HTTPError.new("forbidden", nil))
+        .raises(FileStore::DownloadError.new("forbidden"))
 
       antivirus = DiscourseAntivirus::ClamAv.new(store, build_fake_pool(socket))
       scanner = described_class.new(antivirus)
@@ -64,6 +64,31 @@ describe DiscourseAntivirus::BackgroundScan do
       expect(scanned_upload.scans).to eq(0)
       expect(scanned_upload.scan_result).to eq(DiscourseAntivirus::ClamAv::DOWNLOAD_FAILED)
       expect(scanned_upload.next_scan_at).to be_present
+      expect(scanned_upload.last_scan_failed).to eq(true)
+    end
+
+    it "will try again if the file download returns an HTTP error" do
+      socket = FakeTCPSocket.negative
+      store = Discourse.store
+      store.stubs(:external?).returns(true)
+      filesize = upload.filesize + 2.megabytes
+      http_error =
+        if defined?(FinalDestination::HTTPError)
+          FinalDestination::HTTPError.new("forbidden", status: 403)
+        else
+          OpenURI::HTTPError.new("forbidden", nil)
+        end
+      store.expects(:download!).with(upload, max_file_size_kb: filesize).raises(http_error)
+
+      antivirus = DiscourseAntivirus::ClamAv.new(store, build_fake_pool(socket))
+      scanner = described_class.new(antivirus)
+      scanned_upload = ScannedUpload.create_new!(upload)
+
+      scanner.scan([scanned_upload])
+      scanned_upload.reload
+
+      expect(scanned_upload.scans).to eq(0)
+      expect(scanned_upload.scan_result).to eq(DiscourseAntivirus::ClamAv::DOWNLOAD_FAILED)
       expect(scanned_upload.last_scan_failed).to eq(true)
     end
 
