@@ -44,7 +44,7 @@ describe DiscourseAntivirus::BackgroundScan do
       expect(scanned_upload.quarantined).to eq(true)
     end
 
-    it "will try again if the file download fails" do
+    it "tries again if the file download fails" do
       socket = FakeTCPSocket.negative
       store = Discourse.store
       store.stubs(:external?).returns(true)
@@ -67,7 +67,7 @@ describe DiscourseAntivirus::BackgroundScan do
       expect(scanned_upload.last_scan_failed).to eq(true)
     end
 
-    it "will try again if the file download returns an HTTP error" do
+    it "tries again if the file download returns an HTTP error" do
       socket = FakeTCPSocket.negative
       store = Discourse.store
       store.stubs(:external?).returns(true)
@@ -92,7 +92,7 @@ describe DiscourseAntivirus::BackgroundScan do
       expect(scanned_upload.last_scan_failed).to eq(true)
     end
 
-    it "will try again if the store returns nil" do
+    it "tries again if the store returns nil" do
       socket = FakeTCPSocket.negative
       store = Discourse.store
       store.stubs(:external?).returns(true)
